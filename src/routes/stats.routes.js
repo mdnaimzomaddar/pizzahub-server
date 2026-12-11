@@ -1,0 +1,49 @@
+const express = require("express");
+const { ObjectId } = require("mongodb");
+const { getDB } = require("../config/db");
+const { verifyToken, requireRole } = require("../middleware/auth");
+
+const router = express.Router();
+
+// GET /api/stats/customer
+router.get("/customer", verifyToken, requireRole("customer"), async (req, res) => {
+  try {
+    const orders = getDB().collection("orders");
+    const customerId = new ObjectId(req.user.id);
+    const [total, pending, accepted, rejected] = await Promise.all([
+      orders.countDocuments({ customerId }),
+      orders.countDocuments({ customerId, status: "pending" }),
+      orders.countDocuments({ customerId, status: "accepted" }),
+      orders.countDocuments({ customerId, status: "rejected" }),
+    ]);
+    res.json({ total, pending, accepted, rejected });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to load stats" });
+  }
+});
+
+// GET /api/stats/vendor
+router.get("/vendor", verifyToken, requireRole("vendor"), async (req, res) => {
+  try {
+    const db = getDB();
+    const vendorId = new ObjectId(req.user.id);
+    const [totalItems, activeItems, pendingOrders, acceptedOrders, vendor] = await Promise.all([
+      db.collection("menuItems").countDocuments({ vendorId }),
+      db.collection("menuItems").countDocuments({ vendorId, status: "approved" }),
+      db.collection("orders").countDocuments({ vendorId, status: "pending" }),
+      db.collection("orders").countDocuments({ vendorId, status: "accepted" }),
+      db.collection("users").findOne({ _id: vendorId }),
+    ]);
+    res.json({
+      totalItems,
+      activeItems,
+      pendingOrders,
+      acceptedOrders,
+      plan: vendor?.subscriptionPlan || "free",
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to load stats" });
+  }
+});
+
+module.exports = router;

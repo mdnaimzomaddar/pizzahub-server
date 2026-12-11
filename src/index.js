@@ -3,22 +3,29 @@ const express = require("express");
 const cors = require("cors");
 const { connectDB } = require("./config/db");
 
+const menuRoutes = require("./routes/menu.routes");
+const meRoutes = require("./routes/me.routes");
+const vendorRoutes = require("./routes/vendor.routes");
+const adminRoutes = require("./routes/admin.routes");
+const orderRoutes = require("./routes/orders.routes");
+const vendorOrderRoutes = require("./routes/vendorOrders.routes");
+const statsRoutes = require("./routes/stats.routes");
+
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
-const menuRoutes = require("./routes/menu.routes");
-app.use("/api/menu", menuRoutes);
-
-const meRoutes = require("./routes/me.routes");
-app.use("/api/me", meRoutes);
-
-const vendorRoutes = require("./routes/vendor.routes");
-app.use("/api/vendor", vendorRoutes);
 
 app.get("/", (req, res) => {
   res.json({ message: "PizzaHub server is running" });
 });
+app.use("/api/menu", menuRoutes);
+app.use("/api/me", meRoutes);
+app.use("/api/vendor", vendorRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/vendor-orders", vendorOrderRoutes);
+app.use("/api/stats", statsRoutes);
 
 const PORT = process.env.PORT || 5000;
 
