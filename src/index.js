@@ -7,6 +7,8 @@ const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
+const menuRoutes = require("./routes/menu.routes");
+app.use("/api/menu", menuRoutes);
 
 app.get("/", (req, res) => {
   res.json({ message: "PizzaHub server is running" });
