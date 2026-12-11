@@ -13,6 +13,9 @@ app.use("/api/menu", menuRoutes);
 const meRoutes = require("./routes/me.routes");
 app.use("/api/me", meRoutes);
 
+const vendorRoutes = require("./routes/vendor.routes");
+app.use("/api/vendor", vendorRoutes);
+
 app.get("/", (req, res) => {
   res.json({ message: "PizzaHub server is running" });
 });
