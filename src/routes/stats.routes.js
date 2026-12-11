@@ -46,4 +46,31 @@ router.get("/vendor", verifyToken, requireRole("vendor"), async (req, res) => {
   }
 });
 
+// GET /api/stats/admin
+router.get("/admin", verifyToken, requireRole("admin"), async (req, res) => {
+  try {
+    const db = getDB();
+    const [totalUsers, totalVendors, totalCustomers, totalItems, pendingItems, totalTransactions] =
+      await Promise.all([
+        db.collection("users").countDocuments({}),
+        db.collection("users").countDocuments({ role: "vendor" }),
+        db.collection("users").countDocuments({ role: "customer" }),
+        db.collection("menuItems").countDocuments({}),
+        db.collection("menuItems").countDocuments({ status: "pending" }),
+        db.collection("transactions").countDocuments({}),
+      ]);
+
+    res.json({
+      totalUsers,
+      totalVendors,
+      totalCustomers,
+      totalItems,
+      pendingItems,
+      totalTransactions,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to load stats" });
+  }
+});
+
 module.exports = router;
