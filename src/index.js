@@ -10,10 +10,13 @@ const adminRoutes = require("./routes/admin.routes");
 const orderRoutes = require("./routes/orders.routes");
 const vendorOrderRoutes = require("./routes/vendorOrders.routes");
 const statsRoutes = require("./routes/stats.routes");
+const paymentRoutes = require("./routes/payment.routes");
+const webhookHandler = require("./routes/webhook");
 
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.post("/api/webhook", express.raw({ type: "application/json" }), webhookHandler);
 app.use(express.json());
 
 app.get("/", (req, res) => {
@@ -26,6 +29,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/vendor-orders", vendorOrderRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/payment", paymentRoutes);
 
 const PORT = process.env.PORT || 5000;
 
