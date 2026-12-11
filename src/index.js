@@ -10,6 +10,9 @@ app.use(express.json());
 const menuRoutes = require("./routes/menu.routes");
 app.use("/api/menu", menuRoutes);
 
+const meRoutes = require("./routes/me.routes");
+app.use("/api/me", meRoutes);
+
 app.get("/", (req, res) => {
   res.json({ message: "PizzaHub server is running" });
 });
