@@ -63,6 +63,23 @@ router.get("/items", async (req, res) => {
   }
 });
 
+// GET /api/vendor/items/:id : নিজের একটা item
+router.get("/items/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid item id" });
+
+    const item = await getDB().collection("menuItems").findOne({ _id: new ObjectId(id) });
+    if (!item) return res.status(404).json({ message: "Item not found" });
+    if (item.vendorId.toString() !== req.user.id) {
+      return res.status(403).json({ message: "You can only view your own items" });
+    }
+    res.json(item);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to load item" });
+  }
+});
+
 // POST /api/vendor/items : নতুন item (status সবসময় pending)
 router.post("/items", async (req, res) => {
   try {
