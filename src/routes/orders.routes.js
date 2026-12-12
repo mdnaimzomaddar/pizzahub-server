@@ -98,6 +98,7 @@ router.get("/my", async (req, res) => {
             deliveryAddress: 1,
             message: 1,
             status: 1,
+            paymentStatus: 1,
             createdAt: 1,
             itemName: "$item.itemName",
             itemImage: { $arrayElemAt: ["$item.images", 0] },
@@ -136,6 +137,36 @@ router.patch("/:id/cancel", async (req, res) => {
     res.json({ message: "Order cancelled" });
   } catch (error) {
     res.status(500).json({ message: "Failed to cancel order" });
+  }
+});
+
+// PATCH /api/orders/:id/pay : ডামি পেমেন্ট (শুধু accepted order, শুধু একবার)
+router.patch("/:id/pay", async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid order id" });
+
+    const orders = getDB().collection("orders");
+    const order = await orders.findOne({ _id: new ObjectId(id) });
+    if (!order) return res.status(404).json({ message: "Order not found" });
+
+    if (order.customerId.toString() !== req.user.id) {
+      return res.status(403).json({ message: "You can only pay for your own orders" });
+    }
+    if (order.status !== "accepted") {
+      return res.status(400).json({ message: "Only accepted orders can be paid" });
+    }
+    if (order.paymentStatus === "paid") {
+      return res.status(400).json({ message: "This order is already paid" });
+    }
+
+    await orders.updateOne(
+      { _id: order._id, paymentStatus: { $ne: "paid" } },
+      { $set: { paymentStatus: "paid", paidAt: new Date() } }
+    );
+    res.json({ message: "Payment successful!" });
+  } catch (error) {
+    res.status(500).json({ message: "Payment failed" });
   }
 });
 
