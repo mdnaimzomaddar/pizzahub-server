@@ -2,11 +2,18 @@ const { MongoClient } = require("mongodb");
 
 const client = new MongoClient(process.env.MONGODB_URI);
 let db;
+let connecting;
 
 async function connectDB() {
-  await client.connect();
-  db = client.db("pizzahub");
-  console.log("MongoDB connected");
+  if (db) return db;
+  if (!connecting) {
+    connecting = client.connect().then(() => {
+      db = client.db("pizzahub");
+      console.log("MongoDB connected");
+      return db;
+    });
+  }
+  return connecting;
 }
 
 function getDB() {
