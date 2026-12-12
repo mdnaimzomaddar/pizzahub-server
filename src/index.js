@@ -13,6 +13,7 @@ const statsRoutes = require("./routes/stats.routes");
 const paymentRoutes = require("./routes/payment.routes");
 const webhookHandler = require("./routes/webhook");
 const profileRoutes = require("./routes/profile.routes");
+const favoritesRoutes = require("./routes/favorites.routes");
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.use("/api/vendor-orders", vendorOrderRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/favorites", favoritesRoutes);
 
 const PORT = process.env.PORT || 5000;
 
