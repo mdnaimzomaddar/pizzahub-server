@@ -3,17 +3,21 @@ const { getDB } = require("../config/db");
 
 let jwks;
 
-// Better Auth এর public key এর তালিকা ক্যাশ করার ফাংশন
+// Better Auth-এর পাবলিক কি তালিকা ক্যাশ করার ফাংশন
 async function getJwks() {
   const { createRemoteJWKSet } = await import("jose");
+  
+  // Better Auth ডিফল্টভাবে BETTER_AUTH_URL ব্যবহার করে, CLIENT_URL নয়
+  const authUrl = process.env.BETTER_AUTH_URL || process.env.CLIENT_URL;
+  const jwksUrl = new URL(`${authUrl}/api/auth/jwks`);
+  
   if (!jwks) {
-    const jwksUrl = new URL(`${process.env.CLIENT_URL}/api/auth/jwks`);
     jwks = createRemoteJWKSet(jwksUrl);
   }
   return jwks;
 }
 
-// ভেরিফাই টোকেন উইথ বেটার এরর হ্যান্ডলিং এবং কোল্ড স্টার্ট সাপোর্ট
+// টোকেন যাচাই করার মিডলওয়্যার (যোজন: রি-ট্রাই সহ)
 async function verifyToken(req, res, next) {
   try {
     const header = req.headers.authorization || "";
@@ -23,21 +27,21 @@ async function verifyToken(req, res, next) {
     const token = header.split(" ")[1];
 
     const { jwtVerify } = await import("jose");
-    
-    // কোল্ড স্টার্ট বা নেটওয়ার্ক ডিলে হ্যান্ডেল করার জন্য ট্রাই-ক্যাচ
+
+    // কোল্ড স্টার্ট বা নেটওয়ার্ক ডিলে হ্যান্ডেল করার জন্য ট্রাই-ক্যাচ
     let jwksKeySet;
     try {
       jwksKeySet = await getJwks();
     } catch (jwksError) {
-      // যদি প্রথমবার ফেচ করতে গিয়ে ফেইল করে, ক্যাশ রিসেট করে আবার চেষ্টা করবে (Retry)
+      // ক্যাশ রিসেট করে আবার চেষ্টা করবে (Rertry)
       jwks = null;
-      const { createRemoteJWKSet } = await import("jose");
-      jwksKeySet = createRemoteJWKSet(new URL(`${process.env.CLIENT_URL}/api/auth/jwks`));
+      jwksKeySet = await getJwks();
     }
 
+    const authUrl = process.env.BETTER_AUTH_URL || process.env.CLIENT_URL;
     const { payload } = await jwtVerify(token, jwksKeySet, {
-      issuer: process.env.CLIENT_URL,
-      audience: process.env.CLIENT_URL,
+      issuer: authUrl,
+      audience: authUrl,
     });
 
     const userId = payload.sub || payload.id;
@@ -54,7 +58,6 @@ async function verifyToken(req, res, next) {
       return res.status(401).json({ message: "Unauthorized: user not found" });
     }
 
-    // blocked ইউজার কোনো protected কাজ করতে পারবে না
     if (user.isBlocked) {
       return res.status(403).json({ message: "Your account is blocked" });
     }
@@ -67,7 +70,7 @@ async function verifyToken(req, res, next) {
     };
     next();
   } catch (error) {
-    // ডিবাগ করার জন্য সার্ভার কনসোলে আসল এরর প্রিন্ট হবে
+    // সার্ভার কনসোলে আসল এরর দেখাবে যাতে ডিবাগ করা সহজ হয়
     console.error("JWT Verification Error:", error.message);
     
     if (error.code === 'ERR_JWT_EXPIRED') {
@@ -78,7 +81,7 @@ async function verifyToken(req, res, next) {
   }
 }
 
-// রোল চেকার ফাংশন
+// রোল ভিত্তিক অ্যাক্সেস কন্ট্রোল
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
