@@ -3,16 +3,17 @@ const { getDB } = require("../config/db");
 
 let jwks;
 
-// Better Auth এর public key এর তালিকা (token আসল কিনা মেলানোর জন্য)
+// Better Auth এর public key এর তালিকা ক্যাশ করার ফাংশন
 async function getJwks() {
   const { createRemoteJWKSet } = await import("jose");
   if (!jwks) {
-    jwks = createRemoteJWKSet(new URL(`${process.env.CLIENT_URL}/api/auth/jwks`));
+    const jwksUrl = new URL(`${process.env.CLIENT_URL}/api/auth/jwks`);
+    jwks = createRemoteJWKSet(jwksUrl);
   }
   return jwks;
 }
 
-// ধাপ ১: token যাচাই করো + ইউজারকে ডাটাবেজ থেকে আনো
+// ভেরিফাই টোকেন উইথ বেটার এরর হ্যান্ডলিং এবং কোল্ড স্টার্ট সাপোর্ট
 async function verifyToken(req, res, next) {
   try {
     const header = req.headers.authorization || "";
@@ -22,7 +23,19 @@ async function verifyToken(req, res, next) {
     const token = header.split(" ")[1];
 
     const { jwtVerify } = await import("jose");
-    const { payload } = await jwtVerify(token, await getJwks(), {
+    
+    // কোল্ড স্টার্ট বা নেটওয়ার্ক ডিলে হ্যান্ডেল করার জন্য ট্রাই-ক্যাচ
+    let jwksKeySet;
+    try {
+      jwksKeySet = await getJwks();
+    } catch (jwksError) {
+      // যদি প্রথমবার ফেচ করতে গিয়ে ফেইল করে, ক্যাশ রিসেট করে আবার চেষ্টা করবে (Retry)
+      jwks = null;
+      const { createRemoteJWKSet } = await import("jose");
+      jwksKeySet = createRemoteJWKSet(new URL(`${process.env.CLIENT_URL}/api/auth/jwks`));
+    }
+
+    const { payload } = await jwtVerify(token, jwksKeySet, {
       issuer: process.env.CLIENT_URL,
       audience: process.env.CLIENT_URL,
     });
@@ -54,12 +67,18 @@ async function verifyToken(req, res, next) {
     };
     next();
   } catch (error) {
-    console.error("verifyToken failed:", error.code, error.message);
+    // ডিবাগ করার জন্য সার্ভার কনসোলে আসল এরর প্রিন্ট হবে
+    console.error("JWT Verification Error:", error.message);
+    
+    if (error.code === 'ERR_JWT_EXPIRED') {
+      return res.status(401).json({ message: "Token expired, please login again" });
+    }
+    
     return res.status(401).json({ message: "Unauthorized: invalid or expired token" });
   }
 }
 
-// ধাপ ২: role মেলাও। ব্যবহার: requireRole("admin") বা requireRole("vendor", "admin")
+// রোল চেকার ফাংশন
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
