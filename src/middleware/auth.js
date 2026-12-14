@@ -54,7 +54,7 @@ async function verifyToken(req, res, next) {
     };
     next();
   } catch (error) {
-    // token ভুল, মেয়াদ শেষ, বা বানানো
+    console.error("verifyToken failed:", error.code, error.message);
     return res.status(401).json({ message: "Unauthorized: invalid or expired token" });
   }
 }
