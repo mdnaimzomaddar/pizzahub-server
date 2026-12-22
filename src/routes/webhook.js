@@ -1,5 +1,5 @@
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 const stripe = require("../config/stripe");
 
 // subscription এর মেয়াদ শেষের তারিখ বের করা
@@ -24,7 +24,7 @@ async function webhookHandler(req, res) {
     return res.status(400).send("Webhook signature verification failed");
   }
 
-  const db = getDB();
+  const db = await connectDB();
 
   try {
     // ধাপ ২: পেমেন্ট সফল হলে Premium চালু

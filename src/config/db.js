@@ -5,13 +5,20 @@ let db;
 let connecting;
 
 async function connectDB() {
-  if (db) return db;
+  if (db) return db;                       
+
   if (!connecting) {
-    connecting = client.connect().then(() => {
-      db = client.db("pizzahub");
-      console.log("MongoDB connected");
-      return db;
-    });
+    connecting = client
+      .connect()
+      .then(() => {
+        db = client.db("pizzahub");
+        console.log("MongoDB connected");
+        return db;
+      })
+      .catch((err) => {
+        connecting = null;                 
+        throw err;
+      });
   }
   return connecting;
 }

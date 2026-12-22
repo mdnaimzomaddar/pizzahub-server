@@ -18,12 +18,24 @@ const favoritesRoutes = require("./routes/favorites.routes");
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+
 app.post("/api/webhook", express.raw({ type: "application/json" }), webhookHandler);
+
 app.use(express.json());
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error("Database connection failed:", err);
+    res.status(500).json({ message: "Database connection failed" });
+  }
+});
 
 app.get("/", (req, res) => {
   res.json({ message: "PizzaHub server is running" });
 });
+
 app.use("/api/menu", menuRoutes);
 app.use("/api/me", meRoutes);
 app.use("/api/vendor", vendorRoutes);
@@ -34,16 +46,6 @@ app.use("/api/stats", statsRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/favorites", favoritesRoutes);
-
-app.use(async (req, res, next) => {
-  try {
-    await connectDB();
-    next();
-  } catch (err) {
-    console.error("Database connection failed:", err);
-    res.status(500).json({ message: "Database connection failed" });
-  }
-});
 
 const PORT = process.env.PORT || 5000;
 
