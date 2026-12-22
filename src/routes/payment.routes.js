@@ -1,6 +1,6 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 const stripe = require("../config/stripe");
 const { verifyToken, requireRole } = require("../middleware/auth");
 
@@ -89,6 +89,31 @@ router.post("/cancel-subscription", async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Failed to cancel subscription" });
+  }
+});
+
+// GET /api/payment/latest : আমার সবচেয়ে সাম্প্রতিক সফল পেমেন্ট
+router.get("/latest", async (req, res) => {
+  try {
+    const t = await getDB()
+      .collection("transactions")
+      .findOne(
+        { vendorId: new ObjectId(req.user.id), status: "paid" },
+        { sort: { createdAt: -1 } }
+      );
+    res.json(
+      t
+        ? {
+            amount: t.amount,
+            currency: t.currency,
+            plan: t.plan,
+            transactionId: t.stripeSessionId,
+            createdAt: t.createdAt,
+          }
+        : null
+    );
+  } catch (error) {
+    res.status(500).json({ message: "Failed to load payment" });
   }
 });
 
