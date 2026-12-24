@@ -86,7 +86,7 @@ router.post("/items", async (req, res) => {
     const error = validateItem(req.body);
     if (error) return res.status(400).json({ message: error });
 
-    if (await isLimitReached(req.user.id)) {
+    if (await isLimitReached(req.user.dbId)) {
       return res.status(403).json({
         message: "Free plan allows only 3 active items. Upgrade to Premium for unlimited items.",
       });

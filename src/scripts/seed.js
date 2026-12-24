@@ -43,7 +43,14 @@ const CATEGORIES = [
   "Beverages & Desserts",
 ];
 
-const img = (seed) => `https://images.unsplash.com/photo-${seed}?w=800&q=80&auto=format&fit=crop`;
+// Real, verified (HTTP 200) pizza images that already work in this project.
+const IMG = {
+  a: "https://i.ibb.co/PG3zp3nQ/images-1.jpg",
+  b: "https://i.ibb.co/PskbG0Yw/Meat-Masala-Pizza-20yz-ro.jpg",
+  c: "https://i.ibb.co/S4864T9T/red-n-hot-cheesy-bites-pizza-family-pizza-hut.jpg",
+  d: "https://i.ibb.co/5WstQdcL/vecteezy-pepperoni-pizza-on-the-wooden-board-with-dark-lighting-and-27671391.jpg",
+  e: "https://i.ibb.co/Zpw2jtRx/nik-owens-40-OJLYVWee-M-unsplash.jpg",
+};
 
 // Seed sample people (kept separate from real accounts by the "seed." prefix).
 // `alias` is the short handle used to reference these people in items/orders.
@@ -58,14 +65,14 @@ const SEED_USERS = [
 // Menu items. status: approved (public + orderable), pending (admin queue),
 // rejected (never public). Each maps to a real seed vendor.
 const SEED_ITEMS = [
-  { itemName: "Classic Margherita Pizza", category: "Classic Pizzas", price: 9.99, location: "Dhaka", vendor: "seed.vendor.premium", status: "approved", images: [img("1513181934415"), img("1505387581360")] },
-  { itemName: "Pepperoni Party Pizza", category: "Meat Lovers", price: 12.5, location: "Chattogram", vendor: "seed.vendor.premium", status: "approved", images: [img("1565299624936")] },
-  { itemName: "Veggie Supreme Pizza", category: "Vegetarian Pizzas", price: 10.25, location: "Dhaka", vendor: "seed.vendor.free", status: "approved", images: [img("1513181934415")] },
-  { itemName: "Truffle Mushroom Pizza", category: "Specialty Pizzas", price: 15.0, location: "Sylhet", vendor: "seed.vendor.free", status: "approved", images: [img("1459852154")] },
-  { itemName: "Loaded Cheese Fries", category: "Sides & Appetizers", price: 5.5, location: "Dhaka", vendor: "seed.vendor.premium", status: "approved", images: [img("1518067840")] },
-  { itemName: "Mocha Brownie Sundae", category: "Beverages & Desserts", price: 4.75, location: "Chattogram", vendor: "seed.vendor.free", status: "approved", images: [img("1568901354")] },
-  { itemName: "BBQ Chicken Pizza (awaiting review)", category: "Meat Lovers", price: 13.25, location: "Khulna", vendor: "seed.vendor.free", status: "pending", images: [img("1505387581")] },
-  { itemName: "Offensive Test Item", category: "Classic Pizzas", price: 1.0, location: "Dhaka", vendor: "seed.vendor.premium", status: "rejected", images: [img("1459852154")] },
+  { itemName: "Classic Margherita Pizza", category: "Classic Pizzas", price: 9.99, location: "Dhaka", vendor: "seed.vendor.premium", status: "approved", images: [IMG.a, IMG.e] },
+  { itemName: "Pepperoni Party Pizza", category: "Meat Lovers", price: 12.5, location: "Chattogram", vendor: "seed.vendor.premium", status: "approved", images: [IMG.d, IMG.b] },
+  { itemName: "Veggie Supreme Pizza", category: "Vegetarian Pizzas", price: 10.25, location: "Dhaka", vendor: "seed.vendor.free", status: "approved", images: [IMG.c, IMG.a] },
+  { itemName: "Truffle Mushroom Pizza", category: "Specialty Pizzas", price: 15.0, location: "Sylhet", vendor: "seed.vendor.free", status: "approved", images: [IMG.b, IMG.d] },
+  { itemName: "Loaded Cheese Fries", category: "Sides & Appetizers", price: 5.5, location: "Dhaka", vendor: "seed.vendor.premium", status: "approved", images: [IMG.e, IMG.c] },
+  { itemName: "Mocha Brownie Sundae", category: "Beverages & Desserts", price: 4.75, location: "Chattogram", vendor: "seed.vendor.free", status: "approved", images: [IMG.a, IMG.d] },
+  { itemName: "BBQ Chicken Pizza (awaiting review)", category: "Meat Lovers", price: 13.25, location: "Khulna", vendor: "seed.vendor.free", status: "pending", images: [IMG.b, IMG.e] },
+  { itemName: "Offensive Test Item", category: "Classic Pizzas", price: 1.0, location: "Dhaka", vendor: "seed.vendor.premium", status: "rejected", images: [IMG.c, IMG.a] },
 ];
 
 // Orders covering every status the dashboards show.
