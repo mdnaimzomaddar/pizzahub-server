@@ -1,5 +1,5 @@
 const { ObjectId } = require("mongodb");
-const { connectDB } = require("../config/db");
+const { getDB } = require("../config/db");
 
 let jwks;
 

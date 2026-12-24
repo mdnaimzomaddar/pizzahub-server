@@ -1,6 +1,6 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
-const { connectDB } = require("../config/db");
+const { connectDB, getDB } = require("../config/db");
 const stripe = require("../config/stripe");
 const { verifyToken, requireRole } = require("../middleware/auth");
 
