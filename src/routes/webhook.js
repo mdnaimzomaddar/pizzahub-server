@@ -39,8 +39,7 @@ async function webhookHandler(req, res) {
           .findOne({ stripeSessionId: session.id });
 
         if (!exists) {
-          toDbId(session.metadata.vendorId)
-          // const vendorId = new ObjectId(session.metadata.vendorId);
+          const vendorId = toDbId(session.metadata.vendorId);
           const expiresAt = await getPeriodEnd(session.subscription);
 
           await db.collection("users").updateOne(
