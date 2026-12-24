@@ -7,7 +7,7 @@ let jwks;
 async function getJwks() {
   const { createRemoteJWKSet } = await import("jose");
   
-  // Better Auth ডিফল্টভাবে BETTER_AUTH_URL ব্যবহার করে, CLIENT_URL নয়
+  // Better Auth ডিফল্টভাবে BETTER_AUTH_URL ব্যবহার করে, CLIENT_URL নয় 
   const authUrl = process.env.BETTER_AUTH_URL || process.env.CLIENT_URL;
   const jwksUrl = new URL(`${authUrl}/api/auth/jwks`);
   
