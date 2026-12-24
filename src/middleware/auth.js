@@ -1,5 +1,5 @@
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 
 let jwks;
 
@@ -62,12 +62,13 @@ async function verifyToken(req, res, next) {
       return res.status(403).json({ message: "Your account is blocked" });
     }
 
-    req.user = {
-      id: user._id.toString(),
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    };
+req.user = {
+  id: user._id.toString(),
+  dbId: user._id,               
+  name: user.name,
+  email: user.email,
+  role: user.role,
+};
     next();
   } catch (error) {
     // সার্ভার কনসোলে আসল এরর দেখাবে যাতে ডিবাগ করা সহজ হয়

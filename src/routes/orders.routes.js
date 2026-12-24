@@ -1,6 +1,6 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 const { verifyToken, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
@@ -30,7 +30,7 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ message: "Delivery date cannot be in the past" });
     }
 
-    const db = getDB();
+    const db = await connectDB();
 
     // শুধু approved item এ order করা যাবে
     const item = await db
@@ -48,7 +48,7 @@ router.post("/", async (req, res) => {
     // একই item + একই তারিখে active order আছে কিনা (pending বা accepted)
     const duplicate = await db.collection("orders").findOne({
       itemId: item._id,
-      customerId: new ObjectId(req.user.id),
+      customerId: req.user.dbId,
       deliveryDate: date,
       status: { $in: ["pending", "accepted"] },
     });
@@ -61,7 +61,7 @@ router.post("/", async (req, res) => {
     await db.collection("orders").insertOne({
       itemId: item._id,
       vendorId: item.vendorId, // item থেকে, client থেকে না
-      customerId: new ObjectId(req.user.id), // token থেকে
+      customerId: req.user.dbId, // token থেকে
       deliveryDate: date,
       deliveryAddress: deliveryAddress.trim(),
       message: (message || "").trim(),
@@ -82,7 +82,7 @@ router.get("/my", async (req, res) => {
     const orders = await getDB()
       .collection("orders")
       .aggregate([
-        { $match: { customerId: new ObjectId(req.user.id) } },
+        { $match: { customerId: req.user.dbId } },
         { $sort: { createdAt: -1 } },
         {
           $lookup: { from: "menuItems", localField: "itemId", foreignField: "_id", as: "item" },

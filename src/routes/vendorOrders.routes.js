@@ -1,6 +1,6 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 const { verifyToken, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
@@ -13,7 +13,7 @@ router.get("/", async (req, res) => {
     const orders = await getDB()
       .collection("orders")
       .aggregate([
-        { $match: { vendorId: new ObjectId(req.user.id) } },
+        { $match: { vendorId: req.user.dbId } },
         { $sort: { createdAt: -1 } },
         {
           $lookup: { from: "menuItems", localField: "itemId", foreignField: "_id", as: "item" },

@@ -1,6 +1,6 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 const { verifyToken, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
@@ -33,9 +33,9 @@ function validateItem(body) {
 // কতগুলো item "active" ধরা হয় (pending + approved)
 const ACTIVE_STATUSES = ["pending", "approved"];
 
-async function isLimitReached(vendorId) {
+async function isLimitReached(vendorDbId) {
   const db = getDB();
-  const vendor = await db.collection("users").findOne({ _id: new ObjectId(vendorId) });
+  const vendor = await db.collection("users").findOne({ _id: vendorDbId });
 
   const isPremium =
     vendor.subscriptionPlan === "premium" &&
@@ -43,7 +43,7 @@ async function isLimitReached(vendorId) {
   if (isPremium) return false;
 
   const count = await db.collection("menuItems").countDocuments({
-    vendorId: new ObjectId(vendorId),
+    vendorId: vendorDbId,
     status: { $in: ACTIVE_STATUSES },
   });
   return count >= 3;
@@ -54,7 +54,7 @@ router.get("/items", async (req, res) => {
   try {
     const items = await getDB()
       .collection("menuItems")
-      .find({ vendorId: new ObjectId(req.user.id) })
+      .find({ vendorId: req.user.dbId })
       .sort({ createdAt: -1 })
       .toArray();
     res.json(items);
@@ -95,7 +95,7 @@ router.post("/items", async (req, res) => {
     const { itemName, category, description, price, location, images } = req.body;
 
     const newItem = {
-      vendorId: new ObjectId(req.user.id), // client থেকে নয়, token থেকে
+      vendorId: req.user.dbId, // client থেকে নয়, token থেকে
       itemName: itemName.trim(),
       category,
       description: description.trim(),

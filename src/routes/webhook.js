@@ -1,6 +1,7 @@
 const { ObjectId } = require("mongodb");
 const { connectDB } = require("../config/db");
 const stripe = require("../config/stripe");
+const { toDbId } = require("../utils/ids");
 
 // subscription এর মেয়াদ শেষের তারিখ বের করা
 async function getPeriodEnd(subscriptionId) {
@@ -38,7 +39,8 @@ async function webhookHandler(req, res) {
           .findOne({ stripeSessionId: session.id });
 
         if (!exists) {
-          const vendorId = new ObjectId(session.metadata.vendorId);
+          toDbId(session.metadata.vendorId)
+          // const vendorId = new ObjectId(session.metadata.vendorId);
           const expiresAt = await getPeriodEnd(session.subscription);
 
           await db.collection("users").updateOne(
@@ -70,7 +72,7 @@ async function webhookHandler(req, res) {
         const vendorId = sub.metadata?.vendorId;
         if (vendorId) {
           await db.collection("users").updateOne(
-            { _id: new ObjectId(vendorId) },
+            { _id: toDbId(vendorId) },
             {
               $set: {
                 subscriptionPlan: "premium",
@@ -87,7 +89,7 @@ async function webhookHandler(req, res) {
       const vendorId = event.data.object.metadata?.vendorId;
       if (vendorId) {
         await db.collection("users").updateOne(
-          { _id: new ObjectId(vendorId) },
+          { _id: toDbId(vendorId) },
           { $set: { subscriptionPlan: "free", subscriptionExpiresAt: null } }
         );
       }

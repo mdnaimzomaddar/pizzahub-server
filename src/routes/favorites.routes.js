@@ -1,6 +1,6 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 const { verifyToken, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
@@ -12,7 +12,7 @@ router.get("/ids", async (req, res) => {
   try {
     const user = await getDB()
       .collection("users")
-      .findOne({ _id: new ObjectId(req.user.id) }, { projection: { favorites: 1 } });
+      .findOne({ _id: req.user.dbId }, { projection: { favorites: 1 } });
     res.json((user.favorites || []).map((id) => id.toString()));
   } catch (error) {
     res.status(500).json({ message: "Failed to load favorites" });
@@ -24,7 +24,7 @@ router.get("/", async (req, res) => {
   try {
     const user = await getDB()
       .collection("users")
-      .findOne({ _id: new ObjectId(req.user.id) }, { projection: { favorites: 1 } });
+      .findOne({ _id: req.user.dbId }, { projection: { favorites: 1 } });
 
     const ids = user.favorites || [];
     const items = await getDB()
@@ -56,7 +56,7 @@ router.post("/:itemId/toggle", async (req, res) => {
     if (!ObjectId.isValid(itemId)) return res.status(400).json({ message: "Invalid item id" });
 
     const users = getDB().collection("users");
-    const userId = new ObjectId(req.user.id);
+    const userId = req.user.dbId;
     const itemObjectId = new ObjectId(itemId);
 
     const user = await users.findOne({ _id: userId }, { projection: { favorites: 1 } });

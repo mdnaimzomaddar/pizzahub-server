@@ -1,6 +1,6 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 const { verifyToken } = require("../middleware/auth");
 
 const router = express.Router();
@@ -13,7 +13,7 @@ router.get("/", async (req, res) => {
     const user = await getDB()
       .collection("users")
       .findOne(
-        { _id: new ObjectId(req.user.id) },
+        { _id: req.user.dbId },
         { projection: { name: 1, email: 1, image: 1, role: 1, businessName: 1, subscriptionPlan: 1 } }
       );
     res.json(user);
@@ -39,7 +39,7 @@ router.put("/", async (req, res) => {
 
     await getDB()
       .collection("users")
-      .updateOne({ _id: new ObjectId(req.user.id) }, { $set: update });
+      .updateOne({ _id: req.user.dbId }, { $set: update });
 
     res.json({ message: "Profile updated successfully" });
   } catch (error) {

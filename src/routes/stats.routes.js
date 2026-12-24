@@ -1,6 +1,6 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 const { verifyToken, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
@@ -9,7 +9,7 @@ const router = express.Router();
 router.get("/customer", verifyToken, requireRole("customer"), async (req, res) => {
   try {
     const orders = getDB().collection("orders");
-    const customerId = new ObjectId(req.user.id);
+    const customerId = req.user.dbId;
     const [total, pending, accepted, rejected] = await Promise.all([
       orders.countDocuments({ customerId }),
       orders.countDocuments({ customerId, status: "pending" }),
@@ -25,8 +25,8 @@ router.get("/customer", verifyToken, requireRole("customer"), async (req, res) =
 // GET /api/stats/vendor
 router.get("/vendor", verifyToken, requireRole("vendor"), async (req, res) => {
   try {
-    const db = getDB();
-    const vendorId = new ObjectId(req.user.id);
+    const db = await connectDB();
+    const vendorId = req.user.dbId;
     const [totalItems, activeItems, pendingOrders, acceptedOrders, vendor] = await Promise.all([
       db.collection("menuItems").countDocuments({ vendorId }),
       db.collection("menuItems").countDocuments({ vendorId, status: "approved" }),
@@ -49,7 +49,7 @@ router.get("/vendor", verifyToken, requireRole("vendor"), async (req, res) => {
 // GET /api/stats/admin
 router.get("/admin", verifyToken, requireRole("admin"), async (req, res) => {
   try {
-    const db = getDB();
+    const db = await connectDB();
     const [totalUsers, totalVendors, totalCustomers, totalItems, pendingItems, totalTransactions] =
       await Promise.all([
         db.collection("users").countDocuments({}),

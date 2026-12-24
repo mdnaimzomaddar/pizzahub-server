@@ -1,7 +1,8 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const { connectDB } = require("../config/db");
 const { verifyToken, requireRole } = require("../middleware/auth");
+const { toDbId } = require("../utils/ids");
 
 const router = express.Router();
 
@@ -152,7 +153,7 @@ router.patch("/users/:id/block", async (req, res) => {
     }
 
     const users = getDB().collection("users");
-    const user = await users.findOne({ _id: new ObjectId(id) });
+    const user = await users.findOne({ _id: toDbId(id) });
     if (!user) return res.status(404).json({ message: "User not found" });
 
     // admin কে block করা যাবে না (নিজেকেও না)

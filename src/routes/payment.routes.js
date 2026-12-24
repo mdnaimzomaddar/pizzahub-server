@@ -19,12 +19,13 @@ function isPremium(user) {
 // GET /api/payment/status : আমার বর্তমান plan
 router.get("/status", async (req, res) => {
   try {
-    const user = await getDB().collection("users").findOne({ _id: new ObjectId(req.user.id) });
+    const user = await getDB().collection("users").findOne({ _id: req.user.dbId });
     res.json({
       plan: isPremium(user) ? "premium" : "free",
       expiresAt: user.subscriptionExpiresAt || null,
     });
   } catch (error) {
+    console.error("payment status error:", error);
     res.status(500).json({ message: "Failed to load subscription" });
   }
 });
@@ -32,7 +33,7 @@ router.get("/status", async (req, res) => {
 // POST /api/payment/create-checkout-session
 router.post("/create-checkout-session", async (req, res) => {
   try {
-    const user = await getDB().collection("users").findOne({ _id: new ObjectId(req.user.id) });
+    const user = await getDB().collection("users").findOne({ _id: req.user.dbId });
 
     if (isPremium(user)) {
       return res.status(400).json({ message: "You are already a Premium vendor" });
@@ -75,7 +76,7 @@ router.post("/cancel-subscription", async (req, res) => {
     const transaction = await getDB()
       .collection("transactions")
       .findOne(
-        { vendorId: new ObjectId(req.user.id), status: "paid" },
+        { vendorId: req.user.dbId, status: "paid" },
         { sort: { createdAt: -1 } }
       );
 
@@ -98,7 +99,7 @@ router.get("/latest", async (req, res) => {
     const t = await getDB()
       .collection("transactions")
       .findOne(
-        { vendorId: new ObjectId(req.user.id), status: "paid" },
+        { vendorId: req.user.dbId, status: "paid" },
         { sort: { createdAt: -1 } }
       );
     res.json(
